@@ -18,6 +18,7 @@ if(m==='host'){
  if(c==='mystery')h+=`<p><b>האשם:</b> ${esc(s.case.suspects[s.case.culprit])}</p>`;
  if(c==='auction')h+='<h3>ערכי הרעיונות (לא לחשוף)</h3>'+li(s.assets.map(a=>a.name+': '+a.value));
  if(c==='challenge')h+='<h3>פתרון המיון</h3>'+li(s.sort.items.map(i=>i.text+' = '+s.sort.groups[i.group]))+'<h3>סדר נכון</h3><ol>'+s.sequence.steps.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
+ if(c==='memory')h+='<h3>הזוגות (פתרון)</h3>'+li(s.pairs.map(x=>x.term+' = '+x.match));
 }else{
  h+='<h2>חומרי שחקן להדפסה</h2>'+`<p>${esc(s.goal)}</p>`+li(s.rules);
  let cards=[];
@@ -28,6 +29,7 @@ if(m==='host'){
  if(c==='auction')cards=s.assets.map(a=>`<b>${esc(a.name)}</b><br>${esc(a.desc)}<br><small>${esc(a.hint)}</small><br>הצעה שלנו: ______`);
  if(c==='mystery'){cards=[`<b>תיק החקירה</b><br>${esc(s.case.brief)}<br>חשודים: ${s.case.suspects.map(esc).join(', ')}`].concat(s.case.evidence.map(e=>`<b>${esc(e.title)}</b><br>${esc(e.text)}`))}
  if(c==='challenge'){cards=s.sort.items.map(i=>`<b>מושג</b><br>${esc(i.text)}`).concat(s.sort.groups.map(g=>`<b>קבוצה</b><br>${esc(g)}`)).concat(s.sequence.steps.map((x,i)=>`<b>שלב</b><br>${esc(x)}`))}
+ if(c==='memory'){cards=s.pairs.map(x=>`<b>מושג</b><br>${esc(x.term)}`).concat(s.pairs.map(x=>`<b>הגדרה</b><br>${esc(x.match)}`))}
  h+='<h3>כרטיסים (לגזור)</h3><div class="cards">'+cards.map(x=>`<div class="pc">${x}</div>`).join('')+'</div>';
  h+='<p><small>חומרי מנחה (תשובות) נמצאים רק במדריך למנחה.</small></p>'}
 o.innerHTML=h})();

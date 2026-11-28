@@ -28,6 +28,12 @@ def build_rounds(cat, spec):
     elif cat == "challenge":
         g = spec["sort"]["groups"]
         for it in spec["sort"]["items"]: mc(f"לאיזו קבוצה שייך: {it['text']}?", g, it["group"], "")
+    elif cat == "memory":
+        ps = spec["pairs"]
+        for i, pr in enumerate(ps):
+            ds = [x["match"] for j, x in enumerate(ps) if j != i]
+            random.shuffle(ds)
+            mc("מה מתאים למושג: " + pr["term"] + "?", [pr["match"]] + ds[:2], 0, "")
     return R
 
 def new_room(token, cat, spec):

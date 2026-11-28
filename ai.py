@@ -5,7 +5,8 @@ CATEGORIES = [
  {"id": "escape", "name": "חדרי בריחה", "blurb": "חפצים לחיצים, רמזים, חידות וקודים"},
  {"id": "auction", "name": "מכירה פומבית", "blurb": "תקציב מוגבל והצעות מחיר על רעיונות"},
  {"id": "mystery", "name": "תעלומות וחקירות", "blurb": "ראיות, הצלבת מידע והכרעה מנומקת"},
- {"id": "challenge", "name": "אתגרים והרכבה", "blurb": "מיון, רצף והרכבה של מושגים"}]
+ {"id": "challenge", "name": "אתגרים והרכבה", "blurb": "מיון, רצף והרכבה של מושגים"},
+ {"id": "memory", "name": "משחק זכרון", "blurb": "קלפים הפוכים: למצוא זוגות של מושג וההגדרה שלו"}]
 CATEGORIES_BY_ID = {c["id"]: c for c in CATEGORIES}
 PROVIDER = os.environ.get("AI_PROVIDER") or ("gemini" if os.environ.get("GEMINI_API_KEY") else "mock")
 
@@ -48,6 +49,10 @@ def mock_generate(category, slides, pockets):
           rules=["הקישו על מושג ואז על הקבוצה שלו", "סדרו את השלבים בסדר הנכון", "קבלו משוב מיד"],
           sort={"groups":["קבוצה א","קבוצה ב"],"items":[{"text":t[k],"group":k%2} for k in range(6)]},
           sequence={"prompt":"סדרו את השלבים (זמני)","steps":[f"שלב {k+1}: {t[k+6]}" for k in range(4)]})
+    elif category == "memory":
+        spec.update(goal="למצוא את כל הזוגות", win="כל הזוגות נחשפו",
+          rules=["הקישו על קלף כדי להפוך אותו", "הקישו על קלף נוסף ומצאו את הזוג: מושג וההגדרה שלו", "זוג נכון נשמר גלוי", "מצאו את כל הזוגות"],
+          pairs=[{"term": t[k], "match": f"הגדרה זמנית של {t[k]}"} for k in range(8)])
     return spec
 
 def classify_request(text):
@@ -66,7 +71,8 @@ def classify_request(text):
             pass
     kw = {"escape": ["בריחה", "קוד סודי", "חדר"], "board": ["לוח", "קובייה", "מסלול"],
           "auction": ["מכירה", "הצעות", "תקציב"], "mystery": ["תעלומה", "חקירה", "חשוד", "ראיות"],
-          "challenge": ["מיון", "אתגר", "הרכבה", "רצף", "סידור"]}
+          "challenge": ["מיון", "אתגר", "הרכבה", "רצף", "סידור"],
+          "memory": ["זכרון", "זיכרון", "זוגות", "קלפים", "ממורי"]}
     for cat, words in kw.items():
         if any(w in text for w in words): return cat
     return None
@@ -138,7 +144,7 @@ def outline(slides, pockets, transport=None):
 
 def suggest_ai(slides, pockets, transport=None):
     o = outline(slides, pockets, transport)
-    p = [T("בחר עד 3 מנגנוני משחק מתאימים מתוך: board (משחקי לוח), escape (חדרי בריחה), auction (מכירה פומבית), mystery (תעלומות וחקירות), challenge (אתגרים והרכבה). הסבר בקצרה למה כל אחד מתאים לתוכן ולתנאי היוצר. פלט JSON: {\"suggestions\":[{\"category\":str,\"why\":str}]}\n" + json.dumps(o, ensure_ascii=False) + "\nהתאמות: " + json.dumps(pockets, ensure_ascii=False))]
+    p = [T("בחר עד 3 מנגנוני משחק מתאימים מתוך: board (משחקי לוח), escape (חדרי בריחה), auction (מכירה פומבית), mystery (תעלומות וחקירות), challenge (אתגרים והרכבה), memory (משחק זכרון). הסבר בקצרה למה כל אחד מתאים לתוכן ולתנאי היוצר. פלט JSON: {\"suggestions\":[{\"category\":str,\"why\":str}]}\n" + json.dumps(o, ensure_ascii=False) + "\nהתאמות: " + json.dumps(pockets, ensure_ascii=False))]
     res = call(p, transport=transport).get("suggestions", [])
     return [r for r in res if r.get("category") in CATEGORIES_BY_ID][:3]
 
@@ -149,13 +155,15 @@ SHAPES = {
  "escape": 'objects: exactly 4 x {"id":0..3,"icon":emoji,"name":str,"puzzle":' + Q_SHAPE + ',"digit":0-9,"hint":str}; code: string of the 4 digits in object order',
  "auction": 'budget:100; rivals:2; assets: 6 x {"name":str,"desc":str,"value":int 10-45,"hint":str} where each asset is an idea/concept from the deck and its value reflects how central it is',
  "mystery": 'case:{"brief":str,"suspects":[3 str],"culprit":0-2,"evidence":[3 x {"title":str,"text":str,"excludes":[indices of suspects this evidence rules out]}]} such that all evidence together leaves exactly the culprit; reasons:[3 str] as a TOP-LEVEL field next to case (not inside it); right_reason:0 (the first reason is the correct one)',
- "challenge": 'sort:{"groups":[2-3 str],"items":[6-9 x {"text":str,"group":index}]}; sequence:{"prompt":str,"steps":[4-5 str in correct order]}'}
+ "challenge": 'sort:{"groups":[2-3 str],"items":[6-9 x {"text":str,"group":index}]}; sequence:{"prompt":str,"steps":[4-5 str in correct order]}',
+ "memory": 'pairs: 8 x {"term":"מושג מתוך המצגת (1-3 מילים)","match":"ההגדרה או המשמעות שלו כפי שמופיעה במצגת (עד 12 מילים)"}'}
 EXTRA = {
  "mystery": "חשוב: אסור להמציא דמויות, אנשים או אירועים. החשודים הם מושגים, תפיסות או גישות מתוך המצגת עצמה (למשל שלוש גישות או מושגים שמופיעים בה). התעלומה: איזה מושג/גישה היא ההסבר הנכון לשאלה שהמצגת מעלה. כל ראיה היא ציטוט או פרט מהמצגת (ציין באיזו שקופית), ושוללת חשוד אחד לפחות. ההכרעה המנומקת נשענת על הראיות.",
  "board": "כל שאלה נשענת על פרט שמופיע במצגת. ההשלכות באירועים קשורות לתהליך שבמצגת.",
  "escape": "כל חידה נשענת על פרט שמופיע במצגת, לא על טריוויה כללית.",
  "auction": "הנכסים הם רעיונות ומושגים שמופיעים במצגת; ערך גבוה למרכזי יותר.",
- "challenge": "המיון והרצף מבוססים על מושגים ושלבים שמופיעים במצגת בלבד."}
+ "challenge": "המיון והרצף מבוססים על מושגים ושלבים שמופיעים במצגת בלבד.",
+ "memory": "כל זוג הוא מושג ומשמעותו כפי שמופיעים במצגת בלבד. הגדרות קצרות, ברורות ונאמנות לניסוח המצגת. אסור להמציא מושגים שלא מופיעים בה. המושגים שונים זה מזה וכל הגדרה מתאימה למושג אחד בלבד."}
 COMMON = '"title":str (שם ייחודי למשחק),"story":str,"goal":str,"rules":[3-5 str],"win":str,"creator_notes":str,"slide_refs":[int]'
 
 def validate(cat, s):
@@ -203,6 +211,16 @@ def validate(cat, s):
     elif cat == "challenge":
         so, sq = s.get("sort") or {}, s.get("sequence") or {}
         if len(so.get("items") or []) < 4 or len(so.get("groups") or []) < 2 or len(sq.get("steps") or []) < 3: raise ValueError("challenge")
+    elif cat == "memory":
+        ps = s.get("pairs") or []
+        if len(ps) < 6: raise ValueError("pairs")
+        seen = set(); out = []
+        for x in ps:
+            term = (x.get("term") or "").strip()[:60]; match = (x.get("match") or "").strip()[:140]
+            if not term or not match or term == match or term in seen: continue
+            seen.add(term); out.append({"term": term, "match": match})
+        if len(out) < 6: raise ValueError("pairs")
+        s["pairs"] = out[:10]
     return s
 
 def _claims(cat, s):
@@ -217,6 +235,7 @@ def _claims(cat, s):
     if cat == "challenge":
         lst(s["sort"]["items"], lambda i: i["text"] + " (קבוצה: " + s["sort"]["groups"][i["group"]] + ")")
         lst(s["sequence"]["steps"], lambda x: x)
+    if cat == "memory": lst(s["pairs"], lambda x: x["term"] + " => " + x["match"])
     return c
 
 def fidelity_check(cat, spec, slides, transport=None):

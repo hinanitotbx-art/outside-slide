@@ -60,6 +60,19 @@ R.challenge=s=>{let sel=null,done=0;const items=s.sort.items;
    document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===order.length){order.push(i);if(order.length===st.length)$('stage').innerHTML='<div class="card"><h2>🎉 השלמתם!</h2></div>';else d()}else{alert('לא בסדר הנכון, נסו שוב')}})}
   d()}
  draw()};
+R.memory=s=>{const pairs=s.pairs;let opened=[],lock=false,found=0,moves=0;
+ const cards=[];pairs.forEach((p,i)=>{cards.push({t:p.term,k:i});cards.push({t:p.match,k:i})});
+ cards.sort(()=>Math.random()-.5);
+ const steps=()=>`<div class="steps"><b>איך משחקים?</b><ol><li>הקישו על קלף כדי להפוך אותו</li><li>הקישו על קלף נוסף ומצאו את הזוג: מושג וההגדרה שלו</li><li>זוג נכון נשמר גלוי; זוג שגוי מתהפך חזרה</li><li>מצאו את כל ${pairs.length} הזוגות</li></ol></div>`;
+ function draw(){$('stage').innerHTML=`<div class="card tape tape-p">${steps()}<p dir="rtl" style="text-align:center"><b>זוגות שנמצאו:</b> ${found} מתוך ${pairs.length} &nbsp;·&nbsp; <b>מהלכים:</b> ${moves}</p><div class="memgrid">${cards.map((c,i)=>`<button class="memcard${c.up?' up':''}${c.done?' done':''}" data-c="${i}">${c.up||c.done?esc(c.t):'?'}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>flip(+b.dataset.c))}
+ function flip(i){if(lock)return;const c=cards[i];if(c.up||c.done)return;
+  c.up=true;opened.push(i);if(opened.length===2)moves++;draw();
+  if(opened.length===2){const a=opened[0],b=opened[1];opened=[];lock=true;
+   if(cards[a].k===cards[b].k){setTimeout(()=>{cards[a].done=cards[b].done=true;lock=false;found++;if(found===pairs.length)win();else draw()},650)}
+   else setTimeout(()=>{cards[a].up=cards[b].up=false;lock=false;draw()},1400)}}
+ function win(){$('stage').innerHTML=`<div class="card"><h2>🎉 כל הזוגות נמצאו!</h2><p dir="rtl">${esc(s.win)}</p><p class="note">מהלכים: ${moves}</p><button onclick="location.reload()">שחקו שוב</button></div>`}
+ draw()};
 (async()=>{const t=location.pathname.split('/').pop();const r=await fetch('/api/play/'+t);
  if(!r.ok){$('g').textContent='המשחק לא נמצא או שלא פורסם';return}
  const j=await r.json(),s=j.spec;$('g').innerHTML=`<h1>${esc(s.title)}</h1><p>${esc(s.story)}</p><p><b>מטרה:</b> ${esc(s.goal)}</p><p><b>ניצחון:</b> ${esc(s.win)}</p>`;
