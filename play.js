@@ -40,7 +40,7 @@ R.auction=s=>{let i=0,budget=s.budget;const won=[],rv=Array(s.rivals).fill(s.bud
  function draw(msg=''){if(i>=s.assets.length)return end();const a=s.assets[i];$('stage').innerHTML=`<div class="card"><p>תקציב: ${budget}</p><h3>${esc(a.name)}</h3><p>${esc(a.desc)}<br><small>${esc(a.hint)}</small></p><p>${msg}</p><input id="bd" type="number" min="0" max="${budget}" value="0"><button id="bid">הצעה</button></div>`;
   $('bid').onclick=()=>{const b=Math.min(budget,Math.max(0,+$('bd').value||0));const rb=rv.map(r=>Math.min(r,Math.round(a.value*(.5+Math.random()*.7))));const m=Math.max(...rb);
    if(b>m&&b>0){budget-=b;won.push({a,b});msg=`זכיתם ב${a.name} ב-${b}`}else{const w=rb.indexOf(m);rv[w]-=m;msg=`יריב ${w+1} זכה ב-${m}`}i++;draw(msg)}}
- function end(){const my=won.reduce((x,w)=>x+w.a.value,0)+budget*0;$('stage').innerHTML=`<div class="card"><h2>סיום המכירה</h2><p dir="rtl"><b>זכיתם:</b> ${won.map(w=>esc(w.a.name)+' בשווי '+w.a.value).join(', ')||'כלום'}</p><p dir="rtl"><b>ערך כולל:</b> ${my} · <b>נשאר תקציב:</b> ${budget}</p></div>`}
+ function end(){const my=won.reduce((x,w)=>x+w.a.value,0)+budget*0;$('stage').innerHTML=`<div class="card"><h2>סיום המכירה</h2><p dir="rtl"><b>זכיתם:</b> ${won.map(w=>esc(w.a.name)+' בשווי '+w.a.value).join(', ')||'כלום'}</p><p dir="rtl"><b>ערך כולל:</b> ${my} · <b>נשאר תקציב:</b> ${budget}</p><button onclick="location.reload()">שחקו שוב</button></div>`}
  draw('הציעו הצעה על הרעיון הראשון')};
 R.mystery=s=>{const c=s.case,seen=new Set();
  function draw(){const ex=new Set();seen.forEach(k=>c.evidence[k].excludes.forEach(e=>ex.add(e)));
@@ -57,7 +57,7 @@ R.challenge=s=>{let sel=null,done=0;const items=s.sort.items;
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(sel==null)return draw('בחרו קודם מושג');if(items[sel].group===+b.dataset.g){items[sel].ok=1;done++;sel=null;if(done===items.length)return seq();draw('נכון!')}else draw('לא מתאים, נסו שוב')})}
  function seq(){const st=s.sequence.steps,order=[];const sh=st.map((x,i)=>({x,i})).sort(()=>Math.random()-.5);
   function d(){$('stage').innerHTML=`<div class="card"><h3>${esc(s.sequence.prompt)}</h3><p>הסדר שלכם: ${order.map(i=>esc(st[i])).join(' ← ')}</p>${sh.filter(a=>!order.includes(a.i)).map(a=>`<button class="sec" data-i="${a.i}" style="display:block;margin:5px 0">${esc(a.x)}</button>`).join('')}</div>`;
-   document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===order.length){order.push(i);if(order.length===st.length)$('stage').innerHTML='<div class="card"><h2>🎉 השלמתם!</h2></div>';else d()}else{alert('לא בסדר הנכון, נסו שוב')}})}
+   document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===order.length){order.push(i);if(order.length===st.length)$('stage').innerHTML='<div class="card"><h2>🎉 השלמתם!</h2><button onclick="location.reload()">שחקו שוב</button></div>';else d()}else{alert('לא בסדר הנכון, נסו שוב')}})}
   d()}
  draw()};
 R.memory=s=>{const pairs=s.pairs;let opened=[],lock=false,found=0,moves=0;
@@ -81,3 +81,11 @@ R.memory=s=>{const pairs=s.pairs;let opened=[],lock=false,found=0,moves=0;
 document.getElementById('grp').onclick=async()=>{const t=location.pathname.split('/').pop();const r=await fetch('/api/room/new/'+t,{method:'POST'});const j=await r.json();
  if(!r.ok){$('grpmsg').textContent=j.message;return}
  sessionStorage.setItem('host_'+j.code,j.host);location='/room/'+j.code+'?host='+j.host+'&screen=1'};
+
+$('fbsend').onclick=async()=>{const t=$('fbtext').value.trim();
+ if(t.length<3){$('fbmsg').textContent='כתבו כמה מילים';return}
+ const tok=location.pathname.split('/').pop();
+ const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,share_token:tok})});
+ const j=await r.json();
+ if(r.ok){$('fbtext').value='';$('fbmsg').textContent='תודה! המשוב נשלח 💜'}
+ else $('fbmsg').textContent=j.message||'לא נשלח. נסו שוב'};

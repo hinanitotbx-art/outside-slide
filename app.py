@@ -34,10 +34,13 @@ CREATE TABLE IF NOT EXISTS decks(id INTEGER PRIMARY KEY, code_id INTEGER, filena
 CREATE TABLE IF NOT EXISTS games(id INTEGER PRIMARY KEY, code_id INTEGER, deck_id INTEGER, category TEXT, spec_json TEXT,
   share_token TEXT UNIQUE, published INTEGER DEFAULT 0, created_at REAL, updated_at REAL);
 CREATE TABLE IF NOT EXISTS game_requests(id INTEGER PRIMARY KEY, code_id INTEGER, text TEXT, match TEXT, created_at REAL);
+CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, share_token TEXT, game_title TEXT, text TEXT, source TEXT DEFAULT 'player', read INTEGER DEFAULT 0, created_at REAL);
 """
 def db():
     if "db" not in g:
         g.db = Conn(DB); g.db.script(SCHEMA)
+        try: g.db.execute("ALTER TABLE game_requests ADD COLUMN read INTEGER DEFAULT 0"); g.db.commit()
+        except Exception: pass
     return g.db
 @app.teardown_appcontext
 def close(e):
@@ -130,9 +133,36 @@ def admin_code_action(cid, action):
 @app.get("/api/admin/requests")
 def admin_requests():
     need_admin()
-    rows = db().execute("""SELECT gr.id, gr.text, gr.match, gr.created_at, COALESCE(cd.label,'') AS label
-        FROM game_requests gr LEFT JOIN codes cd ON cd.id=gr.code_id ORDER BY gr.id DESC LIMIT 100""").fetchall()
-    return jsonify([dict(r, match_name=(ai.CATEGORIES_BY_ID[r["match"]]["name"] if r["match"] in ai.CATEGORIES_BY_ID else None)) for r in rows])
+    rows = db().execute("""SELECT gr.id, gr.text, gr.match, gr.created_at, gr.read, COALESCE(cd.label,'') AS who,
+        'request' AS kind, NULL AS game_title FROM game_requests gr LEFT JOIN codes cd ON cd.id=gr.code_id
+        UNION ALL
+        SELECT id, text, NULL, created_at, read, 'שחקן/ית', 'feedback', game_title FROM feedback
+        ORDER BY created_at DESC LIMIT 100""").fetchall()
+    out = []
+    for r in rows:
+        d = dict(r); d["match_name"] = ai.CATEGORIES_BY_ID[d["match"]]["name"] if d["match"] in ai.CATEGORIES_BY_ID else None
+        out.append(d)
+    unread = db().execute("SELECT (SELECT COUNT(*) FROM game_requests WHERE read=0)+(SELECT COUNT(*) FROM feedback WHERE read=0) AS n").fetchone()
+    return jsonify(items=out, unread=unread["n"])
+@app.post("/api/admin/requests/read")
+def admin_requests_read():
+    need_admin()
+    db().execute("UPDATE game_requests SET read=1"); db().execute("UPDATE feedback SET read=1"); db().commit()
+    return jsonify(ok=True)
+@app.post("/api/feedback")
+def feedback_post():
+    if rate_limited("fb:" + ip(), 5, 3600): return jsonify(message="יותר מדי הודעות. נסו שוב בעוד זמן מה"), 429
+    j = request.get_json(silent=True) or {}
+    text = (j.get("text") or "").strip()[:500]
+    if len(text) < 3: return jsonify(message="כתבו כמה מילים"), 400
+    tok = (j.get("share_token") or "").strip()[:20]
+    title = None
+    if tok:
+        r = db().execute("SELECT json_extract(spec_json,'$.title') AS t FROM games WHERE share_token=?", (tok,)).fetchone()
+        if r: title = r["t"]
+    db().execute("INSERT INTO feedback(share_token,game_title,text,source,created_at) VALUES(?,?,?,?,?)",
+                 (tok or None, title, text, "player", time.time())); db().commit()
+    return jsonify(ok=True)
 
 # ---------- upload / generate
 @app.post("/api/upload")

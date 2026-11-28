@@ -99,7 +99,10 @@ def advance(code, host):
 
 def events(code, pid, last_v=-1):
     r = ROOMS.get(code)
-    while r:
+    # Bounded stream: never hold a worker thread forever. The connection closes after ~25s
+    # (browser EventSource auto-reconnects) and as soon as the room is gone from ROOMS.
+    deadline = time.time() + 25
+    while r and code in ROOMS and time.time() < deadline:
         with r["cv"]:
             if r["v"] == last_v: r["cv"].wait(timeout=15)
         cur = r["v"]
