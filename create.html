@@ -1,0 +1,40 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>יצירת משחק | מחוץ לשקופית</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Heebo:wght@400;700;800&family=Secular+One&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/style.css"></head>
+<body><header class="brand"><a class="blink" href="/"><svg viewBox="0 0 64 44" width="40" height="28" aria-hidden="true"><circle cx="18" cy="10" r="5" fill="none" stroke="#6b2d8f" stroke-width="3"/><path d="M18 16 v11 M8 21 L18 17 L28 20 M18 27 L11 39 M18 27 L25 38" fill="none" stroke="#6b2d8f" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="8" r="5" fill="none" stroke="#f28c1b" stroke-width="3"/><path d="M43 14 v11 M35 9 L43 15 L51 9 M43 25 L36 39 M43 25 L50 37" fill="none" stroke="#f28c1b" stroke-width="3" stroke-linecap="round"/></svg><span class="wm">מחוץ <b>לשקופית</b></span></a></header><div class="wrap">
+<h1>העלו מצגת ובואו נשחק</h1>
+<div class="card tape" id="s1"><h2>1. העלאת מצגת</h2><label class="btn filepick" for="f">📎 בחירת קובץ</label><input type="file" id="f" accept=".pptx,.pdf" hidden><span id="fn" class="note"></span><br><button id="up">העלאה וניתוח</button><p id="st" role="status"></p></div>
+<div class="card tape tape-o" id="s2" hidden><h2>2. התאמה (אופציונלי)</h2>
+<details><summary>קהל יעד וגיל</summary><input id="p_aud" placeholder="קהל יעד"><input id="p_age" placeholder="גיל"></details>
+<details><summary>מטרה</summary><input id="p_goal" placeholder="מטרת המפגש"></details>
+<details><summary>סביבת משחק</summary><select id="p_env"><option value="">לא משנה</option><option>כיתה</option><option>אולם</option><option>חדר</option><option>זום</option></select></details>
+<details><summary>משך ומספר משתתפים</summary><input id="p_dur" placeholder="משך בדקות"><input id="p_n" placeholder="מספר משתתפים"></details>
+<details><summary>סוג משחק</summary><select id="p_mode"><option value="">לא משנה</option><option>דיגיטלי</option><option>פיזי</option><option>משולב</option></select></details>
+<p>אפשר להמשיך גם בלי למלא.</p></div>
+<div class="card tape tape-p" id="s3" hidden><h2>3. בחירת משחק</h2><div class="cats" id="cats"></div><button id="gen">יצירת משחק</button><p id="gs" role="status"></p></div>
+<div class="card tape tape-o" id="s5"><h2>רוצים משחק אחר?</h2><p class="note" dir="rtl">לא מצאתם את המשחק שחיפשתם? ספרו לנו במילים שלכם איזה משחק הייתם רוצים לקבל מהמצגת שלכם, ונשתדל להוסיף אותו.</p><textarea id="wish" rows="3" dir="rtl" placeholder="לדוגמה: משחק חידון בסגנון רדיו, עם שאלות מהשקופיות ותשובות בזמן..." style="width:100%"></textarea><br><button id="wishbtn">שליחת הבקשה</button><p id="wishmsg" class="note" role="status"></p></div>
+<div class="card tape" id="s4" hidden><h2>4. תצוגה מקדימה ושיתוף</h2><pre id="prev" style="white-space:pre-wrap"></pre><a class="btn" id="ed" href="#">עריכה</a> <button class="sec" id="pub">פרסום וקישור</button><div id="share"></div></div>
+</div><script>
+let deck,game;const $=id=>document.getElementById(id);
+const pockets=()=>({audience:p_aud.value,age:p_age.value,goal:p_goal.value,env:p_env.value,duration:p_dur.value,n:p_n.value,mode:p_mode.value});
+$('f').onchange=()=>{fn.textContent=$('f').files[0]?'נבחר: '+$('f').files[0].name:''};
+$('up').onclick=async()=>{const fl=$('f').files[0];if(!fl){st.textContent='בחרי קובץ';return}
+ st.textContent='מעלה ומנתח...';const fd=new FormData();fd.append('file',fl);
+ const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
+ if(!r.ok){st.textContent=j.message||'שגיאה';return}
+ deck=j.deck_id;st.textContent=`הניתוח הושלם: ${j.slides} שקופיות. ${j.note}`;s2.hidden=s3.hidden=false;
+ const cs=await (await fetch('/api/categories')).json();cats.innerHTML=cs.map((c,i)=>`<label><input type="radio" name="cat" value="${c.id}" ${i?'':'checked'} style="width:auto"> <b>${c.name}</b> - ${c.blurb}</label>`).join('')};
+$('gen').onclick=async()=>{gs.textContent='מתחיל...';const cat=document.querySelector('input[name=cat]:checked').value;
+ const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deck_id:deck,category:cat,pockets:pockets()})});
+ const j=await r.json();if(!r.ok){gs.textContent=j.message||'שגיאה';return}
+ const t0=Date.now();const iv=setInterval(async()=>{const q=await (await fetch('/api/jobs/'+j.job_id)).json();
+  gs.textContent=`יוצר את המשחק ובודק נאמנות למצגת... ${Math.round((Date.now()-t0)/1000)} שניות (זה יכול לקחת עד כדקה וחצי)`;
+  if(q.status==='error'){clearInterval(iv);gs.textContent=q.message}
+  if(q.status==='done'){clearInterval(iv);game=q.game_id;gs.textContent='';s4.hidden=false;prev.textContent=JSON.stringify(q.spec,null,1);$('ed').href='/edit?id='+game}},2000)};
+$('wishbtn').onclick=async()=>{const t=$('wish').value.trim();if(t.length<3){wishmsg.textContent='כתבו בקשה קצרה';return}
+ wishmsg.textContent='שולח...';
+ const r=await fetch('/api/game-requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+ const j=await r.json();if(!r.ok){wishmsg.textContent=j.message||'שגיאה';return}
+ wishmsg.textContent=j.match_name?`הבקשה נשמרה, תודה! דרך אגב, מה שתיארתם דומה לסוג המשחק הקיים: ${j.match_name}`:'הבקשה נשמרה, תודה! נבדוק ונעדכן.';$('wish').value=''};
+$('pub').onclick=async()=>{const r=await fetch('/api/games/'+game,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({published:true})});const j=await r.json();
+ const u=location.origin+'/play/'+j.share_token;share.innerHTML=`<p>קישור לשחקנים: <a href="${u}">${u}</a></p><img src="/api/qr/${j.share_token}.svg" width="180" alt="QR"><p><a class="btn" href="/materials?id=${game}&m=host">מדריך למנחה</a> <a class="btn" href="/materials?id=${game}&m=print">חומרי הדפסה</a></p>`};
+</script><footer class="copyfoot" dir="rtl">כל הזכויות שמורות לד״ר חיננית לויפר פלד ©</footer>
+</body></html>

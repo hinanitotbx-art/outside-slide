@@ -1,0 +1,27 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>משחק קבוצתי | מחוץ לשקופית</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Heebo:wght@400;700;800&family=Secular+One&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/style.css"></head>
+<body><header class="brand"><a class="blink" href="/"><svg viewBox="0 0 64 44" width="40" height="28" aria-hidden="true"><circle cx="18" cy="10" r="5" fill="none" stroke="#6b2d8f" stroke-width="3"/><path d="M18 16 v11 M8 21 L18 17 L28 20 M18 27 L11 39 M18 27 L25 38" fill="none" stroke="#6b2d8f" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="8" r="5" fill="none" stroke="#f28c1b" stroke-width="3"/><path d="M43 14 v11 M35 9 L43 15 L51 9 M43 25 L36 39 M43 25 L50 37" fill="none" stroke="#f28c1b" stroke-width="3" stroke-linecap="round"/></svg><span class="wm">מחוץ <b>לשקופית</b></span></a></header><div class="wrap"><h1>משחק קבוצתי</h1><div id="app" class="card">טוען...</div></div>
+<script>
+const $=id=>document.getElementById(id),code=location.pathname.split('/').pop().toUpperCase(),qs=new URLSearchParams(location.search);
+const host=qs.get('host'),screen=qs.get('screen')==='1';let pid=sessionStorage['pid_'+code];
+const P=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const board=st=>'<h3>לוח תוצאות</h3><ol>'+st.players.map(p=>`<li>${esc(p.name)}: ${p.score}${st.phase==='question'&&p.answered?' ✔':''}</li>`).join('')+'</ol>';
+function connect(){const es=new EventSource(`/api/room/${code}/events?pid=${pid||''}`);es.onmessage=e=>render(JSON.parse(e.data))}
+async function join(){const j=await P(`/api/room/${code}/join`,{name:$('nm').value});if(!j.pid){$('app').textContent=j.message;return}pid=j.pid;sessionStorage['pid_'+code]=pid;connect()}
+function render(st){let h='';
+ if(st.phase==='lobby'){h=`<p>קוד החדר: <span class="big-code">${code}</span></p><p>${screen?'מסך משותף. ':''}הצטרפו מהטלפון ב-${location.origin}/room/${code}</p>${board(st)}`;
+  if(host)h+=`<button id="st">התחלה</button>`}
+ else if(st.phase==='end')h=`<h2>המשחק נגמר</h2>${board(st)}`;
+ else{const q=st.question;h=`<p>שאלה ${st.i+1} מתוך ${st.n}</p><h3>${esc(q.prompt)}</h3>`;
+  h+=q.options.map((o,i)=>{const done=st.phase==='reveal',mine=st.mine===i;const st2=done&&st.correct===i?'background:#2e9e5b':mine?'background:#f28c1b':'';
+   return `<button class="sec" data-c="${i}" style="display:block;width:100%;margin:6px 0;${st2}" ${done||st.mine!=null||screen||host&&!pid?'disabled':''}>${esc(o)}</button>`}).join('');
+  if(st.phase==='reveal')h+=`<p>${esc(st.feedback||'')}</p>`;h+=board(st);
+  if(host)h+=`<button id="nx">${st.phase==='reveal'?'המשך':'חשיפת תשובה'}</button>`}
+ $('app').innerHTML=h;
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>P(`/api/room/${code}/answer`,{pid,choice:+b.dataset.c}));
+ if($('st'))$('st').onclick=()=>P(`/api/room/${code}/start`,{host});if($('nx'))$('nx').onclick=()=>P(`/api/room/${code}/next`,{host})}
+if(screen||(host&&!pid&&false)){connect()}
+else if(pid)connect();
+else $('app').innerHTML='<input id="nm" placeholder="השם שלכם" maxlength="20"><button id="jn">הצטרפות</button>',document.getElementById('jn').onclick=join;
+</script><footer class="copyfoot" dir="rtl">כל הזכויות שמורות לד״ר חיננית לויפר פלד ©</footer>
+</body></html>

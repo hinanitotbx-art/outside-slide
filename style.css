@@ -1,0 +1,198 @@
+/* מחוץ לשקופית - sketchbook / doodle design system
+   Palette: purple #6b2d8f, orange #f28c1b, yellow #ffd34d, green #9be7a0,
+   paper #fbf7ec, ink #2b1a3a. Hand-drawn boxes use the irregular-radius trick. */
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  color:#2b1a3a;
+  font-family:"Heebo","Assistant",Arial,sans-serif;
+  font-size:17px;
+  line-height:1.55;
+  background-color:#fbf7ec;
+  background-image:
+    linear-gradient(90deg, transparent 0 54px, rgba(244,114,140,.45) 54px 56px, transparent 56px),
+    repeating-linear-gradient(180deg, transparent 0 30px, rgba(122,156,222,.38) 30px 31px);
+}
+@media (max-width:700px){
+  body{background-image:repeating-linear-gradient(180deg, transparent 0 30px, rgba(122,156,222,.38) 30px 31px);}
+}
+
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 60px;position:relative}
+
+/* ---- brand header ---- */
+.brand{margin:6px 0 14px;display:flex;justify-content:center}
+.brand .blink{
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+  background:#fff;border:3px solid #6b2d8f;
+  border-radius:255px 18px 225px 18px/18px 225px 18px 255px;
+  padding:6px 18px;transform:rotate(-.6deg);
+  box-shadow:3px 4px 0 rgba(107,45,143,.20);
+}
+.brand .wm{font-family:"Secular One","Heebo",sans-serif;font-size:26px;color:#6b2d8f;letter-spacing:.5px}
+.brand .wm b{color:#f28c1b;font-weight:400}
+
+/* ---- headings ---- */
+h1{
+  font-family:"Secular One","Heebo",sans-serif;font-weight:400;color:#6b2d8f;
+  font-size:34px;line-height:1.25;text-align:center;margin:10px 0 18px;
+  padding-bottom:14px;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='14' viewBox='0 0 220 14'><path d='M4 9 Q 35 3, 70 8 T 140 8 T 216 7' fill='none' stroke='%23f28c1b' stroke-width='6' stroke-linecap='round'/></svg>") bottom center / 220px 14px no-repeat;
+}
+h2{font-family:"Secular One","Heebo",sans-serif;font-weight:400;color:#6b2d8f;font-size:23px;margin:4px 0 10px}
+h3{font-family:"Secular One","Heebo",sans-serif;font-weight:400;color:#6b2d8f;font-size:19px;margin:10px 0 6px}
+
+.hl{background:linear-gradient(180deg,transparent 58%,#ffe14d 58% 94%,transparent 94%);padding:0 4px;border-radius:3px}
+
+/* ---- hand-drawn card ---- */
+.card{
+  background:#fffdf8;
+  border:3px solid #6b2d8f;
+  border-radius:255px 18px 225px 18px/18px 225px 18px 255px;
+  box-shadow:4px 6px 0 rgba(107,45,143,.16);
+  padding:20px 22px;margin:18px 0;position:relative;
+}
+.card:nth-of-type(odd){transform:rotate(-.35deg)}
+.card:nth-of-type(even){transform:rotate(.3deg)}
+@media (max-width:700px){.card:nth-of-type(odd),.card:nth-of-type(even){transform:none}}
+
+/* washi tape accent */
+.tape::before{
+  content:"";position:absolute;top:-14px;right:38px;width:110px;height:26px;
+  background:rgba(255,209,77,.75);border-right:2px dashed rgba(0,0,0,.08);border-left:2px dashed rgba(0,0,0,.08);
+  transform:rotate(-3deg);border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.08);
+}
+.tape.tape-o::before{background:rgba(242,140,27,.45)}
+.tape.tape-p::before{background:rgba(178,132,220,.45)}
+
+/* ---- buttons ---- */
+button,.btn{
+  display:inline-block;background:#f28c1b;color:#fff;
+  border:3px solid #2b1a3a;
+  border-radius:255px 18px 225px 18px/18px 225px 18px 255px;
+  padding:11px 22px;font-size:18px;font-weight:800;font-family:"Heebo",sans-serif;
+  cursor:pointer;text-decoration:none;
+  box-shadow:3px 4px 0 #6b2d8f;
+  transition:transform .08s ease, box-shadow .08s ease;
+}
+button:hover,.btn:hover{transform:translate(1px,2px);box-shadow:2px 2px 0 #6b2d8f}
+button:active,.btn:active{transform:translate(3px,4px);box-shadow:0 0 0 #6b2d8f}
+button:disabled{opacity:.55;cursor:default;transform:none}
+button.sec,.btn.sec{background:#6b2d8f;box-shadow:3px 4px 0 #2b1a3a}
+button.sec:hover,.btn.sec:hover{box-shadow:2px 2px 0 #2b1a3a}
+
+/* ---- inputs ---- */
+input,select,textarea{
+  width:100%;padding:11px 14px;font-size:17px;font-family:"Heebo",sans-serif;color:#2b1a3a;
+  background:#fff;border:2.5px solid #6b2d8f;
+  border-radius:125px 10px 115px 10px/10px 115px 10px 125px;
+  margin:6px 0;
+}
+input:focus,select:focus,textarea:focus{outline:3px dashed #f28c1b;outline-offset:2px}
+input[type=radio],input[type=checkbox]{width:auto}
+input[type=file]{background:#fffdf8;border-style:dashed}
+::placeholder{color:#9a8bb0}
+label{font-weight:700}
+
+/* ---- sticky-note details ---- */
+details{
+  background:#fff9d6;border:none;border-radius:6px 26px 8px 26px/26px 8px 26px 8px;
+  box-shadow:2px 4px 0 rgba(43,26,58,.12);
+  padding:10px 16px;margin:10px 0;transform:rotate(-.3deg);
+}
+details:nth-of-type(even){transform:rotate(.3deg);background:#fdeef9}
+summary{cursor:pointer;font-weight:800;color:#6b2d8f;font-size:17px;list-style:none}
+summary::before{content:"📌 ";font-size:15px}
+details[open] summary{margin-bottom:6px}
+
+/* ---- handwritten note / status ---- */
+.note,#st,#gs,#grpmsg,#m[role=status]{
+  font-family:"Heebo","Assistant",Arial,sans-serif;font-weight:600;font-size:17px;color:#5a4a72;
+}
+
+/* ---- errors ---- */
+.err{color:#b00020;font-weight:700}
+
+/* ---- category picker as sticky notes ---- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+@media (max-width:620px){.cats{grid-template-columns:1fr}}
+.cats label{
+  display:block;background:#fff9d6;border:2.5px solid #6b2d8f;
+  border-radius:8px 30px 10px 30px/30px 10px 30px 10px;
+  padding:12px 14px;cursor:pointer;font-weight:400;
+  box-shadow:2px 4px 0 rgba(107,45,143,.18);transform:rotate(-.4deg);
+}
+.cats label:nth-child(even){background:#fdeef9;transform:rotate(.4deg)}
+.cats label:has(input:checked){background:#e7d7ff;border-color:#2b1a3a;box-shadow:2px 4px 0 #f28c1b}
+.cats b{font-family:"Secular One","Heebo",sans-serif;font-weight:400;color:#6b2d8f;font-size:18px}
+
+/* ---- preview / code ---- */
+pre{
+  background:#fff;border:2.5px dashed #6b2d8f;border-radius:14px;
+  padding:12px;font-size:14px;max-height:280px;overflow:auto;direction:ltr;text-align:left;
+}
+
+/* ---- share block ---- */
+#share{background:#f2fbff;border:2.5px dashed #f28c1b;border-radius:16px;padding:10px 14px;margin-top:12px}
+#share:empty{display:none}
+#share img{border:3px solid #6b2d8f;border-radius:12px;background:#fff;padding:6px}
+
+/* ---- links ---- */
+a{color:#6b2d8f;font-weight:700}
+
+/* ---- admin table ---- */
+table{border-collapse:collapse;font-size:15px}
+th{font-family:"Secular One","Heebo",sans-serif;font-weight:400;color:#6b2d8f;background:#ffe9c2}
+th,td{border:2px dashed #b284dc;padding:7px 9px;text-align:right}
+table button{font-size:13px;padding:5px 10px;border-width:2px;box-shadow:2px 2px 0 #6b2d8f}
+
+/* ---- room / play extras ---- */
+#rules ul{margin:6px 0}
+ol li,ul li{margin:4px 0}
+.big-code{font-family:"Secular One","Heebo",sans-serif;font-size:40px;color:#f28c1b;letter-spacing:6px}
+
+/* subtle corner doodles on the page */
+.wrap::before,.wrap::after{
+  content:"";position:fixed;pointer-events:none;opacity:.14;z-index:0;
+  width:90px;height:90px;background-repeat:no-repeat;background-size:contain;
+}
+.wrap::before{
+  top:12px;left:10px;transform:rotate(-12deg);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 6 a16 16 0 0 1 16 16 c0 8 -6 10 -6 16 h-20 c0 -6 -6 -8 -6 -16 a16 16 0 0 1 16 -16 z' fill='none' stroke='%236b2d8f' stroke-width='3'/><path d='M26 46 h12 M28 52 h8' stroke='%236b2d8f' stroke-width='3' stroke-linecap='round'/><path d='M32 2 v-2 M10 12 l-3 -3 M54 12 l3 -3' stroke='%23f28c1b' stroke-width='3' stroke-linecap='round'/></svg>");
+}
+.wrap::after{
+  bottom:14px;right:12px;transform:rotate(10deg);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='27' cy='27' r='17' fill='none' stroke='%23f28c1b' stroke-width='4'/><path d='M40 40 L56 56' stroke='%236b2d8f' stroke-width='6' stroke-linecap='round'/></svg>");
+}
+
+/* focus visibility for keyboard users */
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px dashed #6b2d8f;outline-offset:2px}
+
+/* file picker */
+input[hidden]{display:none}
+.filepick{display:inline-block;font-size:16px;padding:9px 18px}
+#fn{display:inline-block;margin-right:10px}
+
+/* escape room redesign */
+.steps{background:#fff9d6;border-radius:8px 24px 8px 24px/24px 8px 24px 8px;padding:10px 16px 12px;margin:0 0 12px;box-shadow:2px 4px 0 rgba(43,26,58,.12)}
+.steps b{color:#6b2d8f;font-family:"Secular One","Heebo",sans-serif;font-weight:400;font-size:19px}
+.steps ol{margin:6px 0;padding-right:22px}
+.steps li{margin:2px 0}
+.roomrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+button.obj{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fffdf8;color:#2b1a3a;border:3px solid #6b2d8f;border-radius:18px 60px 18px 60px/60px 18px 60px 18px;padding:10px 14px;box-shadow:2px 3px 0 rgba(107,45,143,.22);font-family:"Heebo",sans-serif}
+button.obj .oi{font-size:40px;line-height:1}
+button.obj .on{font-size:14px;font-weight:800}
+button.obj .od{font-family:"Secular One","Heebo",sans-serif;font-size:22px;color:#f28c1b;background:#fff3d6;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center}
+button.obj .od.q{color:#b0a3c4;background:#f4eefb}
+button.obj.done{border-color:#2e9e5b;background:#eef9ef;opacity:1}
+.dig{display:inline-block;min-width:32px;height:40px;line-height:38px;text-align:center;background:#fff;border:2.5px dashed #6b2d8f;border-radius:10px;font-family:"Secular One","Heebo",sans-serif;font-size:23px;color:#6b2d8f;margin:4px 2px 0}
+.doorbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:#f2fbff;border:2.5px dashed #f28c1b;border-radius:16px;padding:12px;margin-top:10px;text-align:right}
+
+/* digit slots: deterministic order, immune to bidi reordering */
+.digrow{display:flex;flex-direction:row;justify-content:center;gap:6px;margin:0 0 8px}
+.digrow .dig{margin:0}
+
+/* copyright footer */
+.copyfoot{text-align:center;font-family:"Heebo",sans-serif;font-weight:400;font-size:12.5px;color:#9a8fb0;padding:14px 10px 16px}
+.copyfix{position:fixed;bottom:4px;left:0;right:0;padding:0;pointer-events:none}

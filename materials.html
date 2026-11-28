@@ -1,0 +1,35 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>חומרים | מחוץ לשקופית</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Heebo:wght@400;700;800&family=Secular+One&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/style.css">
+<style>.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.pc{border:2px dashed #6b2d8f;border-radius:12px;padding:12px;break-inside:avoid;background:#fff}
+@media print{body{background:#fff}.noprint{display:none}.card{border:1px solid #999}.wrap{max-width:none}}</style></head>
+<body><header class="brand noprint"><a class="blink" href="/"><svg viewBox="0 0 64 44" width="40" height="28" aria-hidden="true"><circle cx="18" cy="10" r="5" fill="none" stroke="#6b2d8f" stroke-width="3"/><path d="M18 16 v11 M8 21 L18 17 L28 20 M18 27 L11 39 M18 27 L25 38" fill="none" stroke="#6b2d8f" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="8" r="5" fill="none" stroke="#f28c1b" stroke-width="3"/><path d="M43 14 v11 M35 9 L43 15 L51 9 M43 25 L36 39 M43 25 L50 37" fill="none" stroke="#f28c1b" stroke-width="3" stroke-linecap="round"/></svg><span class="wm">מחוץ <b>לשקופית</b></span></a></header><div class="wrap"><p class="noprint"><button onclick="print()">הדפסה / שמירה כ-PDF</button></p><div id="o">טוען...</div></div>
+<script>
+const qs=new URLSearchParams(location.search),m=qs.get('m'),id=qs.get('id');const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const li=a=>'<ul>'+(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+(async()=>{const r=await fetch('/api/games/'+id);if(!r.ok){o.textContent='נדרשת כניסת יוצרים';return}
+const j=await r.json(),s=j.spec,c=j.category;let h=`<h1>${esc(s.title)}</h1>`;
+const ans=q=>`<br><small>תשובה: ${esc(q.options[q.answer||0])}</small>`;
+if(m==='host'){
+ h+=`<h2>מדריך למנחה</h2><p><b>סיפור:</b> ${esc(s.story)}</p><p><b>מטרה:</b> ${esc(s.goal)}</p><p><b>תנאי ניצחון:</b> ${esc(s.win)}</p><h3>כללים</h3>${li(s.rules)}
+ <h3>איך להפעיל</h3><ol><li>פרסמו וקבלו קישור או QR. שלחו לשחקנים.</li><li>משחק אישי: כל אחד פותח את הקישור.</li><li>משחק קבוצתי (זום או באולם): פתחו "משחק קבוצתי" בקישור, הציגו את המסך המשותף, והמשתתפים מצטרפים עם קוד החדר מהטלפון. אתם לוחצים "חשיפת תשובה" ו"המשך".</li><li>בסיום, שאלו: מה למדנו? איפה זה קשור לחיים שלנו?</li></ol>`;
+ if(s.creator_notes)h+=`<h3>הערות למנחה</h3><p>${esc(s.creator_notes).replace(/\\n/g,'<br>')}</p>`;
+ const qs2=c==='board'?s.questions:c==='escape'?s.objects.map(o=>o.puzzle):[];
+ if(qs2.length)h+='<h3>שאלות ותשובות</h3><ol>'+qs2.map(q=>`<li>${esc(q.prompt)}${ans(q)}<br><small>${esc(q.feedback)}</small></li>`).join('')+'</ol>';
+ if(c==='escape')h+=`<p><b>קוד הדלת:</b> ${esc(s.code)}</p>`;
+ if(c==='mystery')h+=`<p><b>האשם:</b> ${esc(s.case.suspects[s.case.culprit])}</p>`;
+ if(c==='auction')h+='<h3>ערכי הרעיונות (לא לחשוף)</h3>'+li(s.assets.map(a=>a.name+': '+a.value));
+ if(c==='challenge')h+='<h3>פתרון המיון</h3>'+li(s.sort.items.map(i=>i.text+' = '+s.sort.groups[i.group]))+'<h3>סדר נכון</h3><ol>'+s.sequence.steps.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
+}else{
+ h+='<h2>חומרי שחקן להדפסה</h2>'+`<p>${esc(s.goal)}</p>`+li(s.rules);
+ let cards=[];
+ if(c==='board'){h+='<h3>לוח</h3><div class="cards">'+s.tiles.map((t,i)=>`<div class="pc">תחנה ${i}<br>${{start:'התחלה',finish:'סיום',challenge:'אתגר',event:'הפתעה',bonus:'בונוס'}[t.type]}</div>`).join('')+'</div>';
+  cards=s.questions.map((q,i)=>`<b>כרטיס אתגר ${i+1}</b><br>${esc(q.prompt)}<br>${q.options.map((o,k)=>`${'אבג'[k]}. ${esc(o)}`).join('<br>')}`);
+  cards=cards.concat(s.events.map(e=>`<b>הפתעה</b><br>${esc(e.text)}`))}
+ if(c==='escape')cards=s.objects.map(o=>`<b>${esc(o.name)}</b><br>${esc(o.puzzle.prompt)}<br>${o.puzzle.options.map((x,k)=>`${'אבג'[k]}. ${esc(x)}`).join('<br>')}<br><small>הספרה תיחשף לאחר פתרון</small>`);
+ if(c==='auction')cards=s.assets.map(a=>`<b>${esc(a.name)}</b><br>${esc(a.desc)}<br><small>${esc(a.hint)}</small><br>הצעה שלנו: ______`);
+ if(c==='mystery'){cards=[`<b>תיק החקירה</b><br>${esc(s.case.brief)}<br>חשודים: ${s.case.suspects.map(esc).join(', ')}`].concat(s.case.evidence.map(e=>`<b>${esc(e.title)}</b><br>${esc(e.text)}`))}
+ if(c==='challenge'){cards=s.sort.items.map(i=>`<b>מושג</b><br>${esc(i.text)}`).concat(s.sort.groups.map(g=>`<b>קבוצה</b><br>${esc(g)}`)).concat(s.sequence.steps.map((x,i)=>`<b>שלב</b><br>${esc(x)}`))}
+ h+='<h3>כרטיסים (לגזור)</h3><div class="cards">'+cards.map(x=>`<div class="pc">${x}</div>`).join('')+'</div>';
+ h+='<p><small>חומרי מנחה (תשובות) נמצאים רק במדריך למנחה.</small></p>'}
+o.innerHTML=h})();
+</script><footer class="copyfoot" dir="rtl">כל הזכויות שמורות לד״ר חיננית לויפר פלד ©</footer>
+</body></html>

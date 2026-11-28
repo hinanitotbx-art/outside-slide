@@ -1,0 +1,25 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>עריכה | מחוץ לשקופית</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Heebo:wght@400;700;800&family=Secular+One&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/style.css">
+<style>.f{margin:6px 0}.f label{font-size:14px;color:#6b2d8f}.sub{border-right:4px solid #f28c1b;padding-right:10px;margin:8px 0}</style></head>
+<body><header class="brand"><a class="blink" href="/"><svg viewBox="0 0 64 44" width="40" height="28" aria-hidden="true"><circle cx="18" cy="10" r="5" fill="none" stroke="#6b2d8f" stroke-width="3"/><path d="M18 16 v11 M8 21 L18 17 L28 20 M18 27 L11 39 M18 27 L25 38" fill="none" stroke="#6b2d8f" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="8" r="5" fill="none" stroke="#f28c1b" stroke-width="3"/><path d="M43 14 v11 M35 9 L43 15 L51 9 M43 25 L36 39 M43 25 L50 37" fill="none" stroke="#f28c1b" stroke-width="3" stroke-linecap="round"/></svg><span class="wm">מחוץ <b>לשקופית</b></span></a></header><div class="wrap"><h1>עריכת משחק</h1><div id="ed" class="card">טוען...</div>
+<p><button id="sv">שמירה</button> <button class="sec" id="pb">שמירה ופרסום</button> <a class="btn" id="pl" href="#" hidden>פתיחת המשחק</a> <span id="m" role="status"></span></p></div>
+<script>
+const id=new URLSearchParams(location.search).get('id');let spec,pub=false,tok;
+const HIDE=new Set(['outline','slide_refs','placeholder','category','id','answer','tiles','excludes','group','culprit','right_reason','budget','rivals','move','stars','slide','digit','value','type']);
+const LBL={title:'שם',rules:'כלל',story:'סיפור',goal:'מטרה',win:'תנאי ניצחון',rules:'כללים',prompt:'שאלה',options:'אפשרויות (הראשונה נכונה)',feedback:'משוב',hint:'רמז',name:'שם',desc:'תיאור',text:'טקסט',brief:'תקציר',suspects:'חשודים',reasons:'נימוקים',groups:'קבוצות',steps:'שלבים',creator_notes:'הערות ליוצר',questions:'שאלות',events:'אירועים',objects:'חפצים',assets:'נכסים',evidence:'ראיות',items:'פריטים',puzzle:'חידה',case:'התיק',sort:'מיון',sequence:'רצף'};
+function build(o,k,path){const wrap=document.createElement('div');
+ if(typeof o==='string'){wrap.className='f';const l=document.createElement('label');l.textContent=LBL[k]||k;const i=document.createElement(o.length>60?'textarea':'input');i.value=o;i.oninput=()=>set(path,i.value);wrap.append(l,i);return wrap}
+ if(Array.isArray(o)){wrap.className='sub';if(k)wrap.append(Object.assign(document.createElement('b'),{textContent:LBL[k]||k}));o.forEach((x,i)=>wrap.append(build(x,typeof x==='object'?null:(LBL[k]||k||'')+' '+(i+1),[...path,i])));return wrap}
+ if(o&&typeof o==='object'){wrap.className='sub';for(const [kk,v] of Object.entries(o)){if(HIDE.has(kk))continue;wrap.append(build(v,kk,[...path,kk]))}return wrap}
+ return document.createTextNode('')}
+function set(p,v){let o=spec;for(const k of p.slice(0,-1))o=o[k];o[p[p.length-1]]=v}
+(async()=>{const r=await fetch('/api/games/'+id);if(!r.ok){ed.textContent='נדרשת כניסת יוצרים';return}
+ const j=await r.json();spec=j.spec;pub=j.published;tok=j.share_token;ed.innerHTML='';
+ for(const k of ['title','story','goal','win','rules'])ed.append(build(spec[k],k,[k]));
+ const cat=j.category;const body={board:['questions','events'],escape:['objects'],auction:['assets'],mystery:['case','reasons'],challenge:['sort','sequence']}[cat];
+ body.forEach(k=>ed.append(build(spec[k],k,[k])));ed.append(build(spec.creator_notes||'','creator_notes',['creator_notes']));
+ if(pub){pl.hidden=false;pl.href='/play/'+tok}})();
+async function save(p){m.textContent='שומר...';const r=await fetch('/api/games/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({spec,published:p||pub})});const j=await r.json();
+ m.textContent=r.ok?'נשמר':j.message;if(r.ok&&(p||pub)){pl.hidden=false;pl.href='/play/'+j.share_token}}
+sv.onclick=()=>save(false);pb.onclick=()=>save(true);
+</script><footer class="copyfoot" dir="rtl">כל הזכויות שמורות לד״ר חיננית לויפר פלד ©</footer>
+</body></html>

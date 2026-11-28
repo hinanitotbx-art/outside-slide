@@ -1,0 +1,6 @@
+flask
+python-pptx
+pymupdf
+qrcode[pil]
+libsql
+gunicorn
